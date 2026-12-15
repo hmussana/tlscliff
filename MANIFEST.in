@@ -1,0 +1,8 @@
+include LICENSE README.md CHANGELOG.md pyproject.toml
+recursive-include rules *.yml
+recursive-include data *.yml
+recursive-include iam *.json
+recursive-include docs *
+recursive-include tests *
+global-exclude *.pyc
+global-exclude __pycache__

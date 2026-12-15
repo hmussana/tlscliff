@@ -1,0 +1,97 @@
+{
+  "schema_version": "0.2",
+  "provider": "aws",
+  "scanned_at": null,
+  "regions": [
+    "eu-central-1"
+  ],
+  "include_account_ids": false,
+  "cloudfront_api_region": "us-east-1",
+  "acm_certificates": [
+    {
+      "arn": "arn:aws:acm:eu-central-1:acct_1:certificate/demo-p256-ca",
+      "region": "eu-central-1",
+      "domain_name": "app.example.com",
+      "subject_alternative_names": [],
+      "status": "ISSUED",
+      "type": "AMAZON_ISSUED",
+      "key_algorithm": "EC_secp384r1",
+      "in_use_by": [],
+      "not_before": null,
+      "not_after": "2028-01-01T00:00:00Z",
+      "collection_status": "collected",
+      "collection_error": null,
+      "chain": {
+        "leaf": {
+          "subject": "CN=app.example.com",
+          "issuer": "CN=Example Intermediate CA",
+          "not_before": "2026-01-01T00:00:00Z",
+          "not_after": "2028-01-01T00:00:00Z",
+          "key_type": "ECDSA_P384",
+          "spki_sha256": null,
+          "is_ca": false,
+          "is_self_signed": false,
+          "parse_error": null
+        },
+        "intermediates": [
+          {
+            "subject": "CN=Example Intermediate CA",
+            "issuer": "CN=Example Root CA",
+            "not_before": null,
+            "not_after": null,
+            "key_type": "ECDSA_P256",
+            "spki_sha256": null,
+            "is_ca": true,
+            "is_self_signed": false,
+            "parse_error": null
+          }
+        ],
+        "root_present": true,
+        "root": {
+          "subject": "CN=Example Root CA",
+          "issuer": "CN=Example Root CA",
+          "not_before": null,
+          "not_after": null,
+          "key_type": "ECDSA_P384",
+          "spki_sha256": null,
+          "is_ca": true,
+          "is_self_signed": true,
+          "parse_error": null
+        },
+        "ca_key_types": [
+          "ECDSA_P256",
+          "ECDSA_P384"
+        ],
+        "has_p256_ca": true,
+        "last_issuer": "CN=Example Root CA",
+        "matches_vendored_p256_root_issuer": false,
+        "chain_complete_to_root": true,
+        "parse_error": null,
+        "notes": []
+      }
+    }
+  ],
+  "elb_listeners": [
+    {
+      "listener_arn": "arn:aws:elasticloadbalancing:eu-central-1:acct_1:listener/app/demo/abc/https",
+      "load_balancer_arn": "arn:aws:elasticloadbalancing:eu-central-1:acct_1:loadbalancer/app/demo/abc",
+      "region": "eu-central-1",
+      "protocol": "HTTPS",
+      "port": 443,
+      "ssl_policy": "ELBSecurityPolicy-TLS13-1-2-2021-06",
+      "certificate_arns": [
+        "arn:aws:acm:eu-central-1:acct_1:certificate/demo-p256-ca"
+      ]
+    }
+  ],
+  "cloudfront_distributions": [],
+  "kms_keys": [],
+  "private_cas": [],
+  "certificates": [],
+  "tls_policies": [],
+  "provider_keys": [],
+  "coverage_gaps": [],
+  "notes": [
+    "Demo inventory for README terminal recording. Fake ARNs only."
+  ]
+}

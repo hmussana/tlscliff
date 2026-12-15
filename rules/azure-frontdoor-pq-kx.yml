@@ -1,0 +1,19 @@
+id: azure-frontdoor-pq-kx
+title: Azure Front Door custom domain without hybrid PQ key exchange
+lifecycle: signal
+effective_at: null
+providers:
+  - az
+resource_kinds:
+  - azure_frontdoor_custom_domain
+check: azure_frontdoor_pq_kx
+sources:
+  - url: https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy
+    local_copy: docs/sources/azure-frontdoor-tls-kx.md
+remediation: |
+  On each Azure Front Door custom domain, set the TLS key exchange policy to
+  Standard (default; includes hybrid PQ) or Custom including at least one of
+  X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024 (plus a classical group
+  if TLS 1.2 clients must keep working). Portal: Front Door → Domains → domain
+  → TLS key exchange. Application Gateway alone has no documented PQ key-exchange
+  setting — place Front Door in front when edge PQ is required.

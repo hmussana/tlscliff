@@ -1,0 +1,21 @@
+# Public P-256 roots referenced by Chrome's 2026-12-03 announcement.
+# Used when ACM CertificateChain omits the root: if the leaf/chain's last
+# Issuer subject matches one of these, the Chrome rule returns match.
+retrieved: "2026-12-09"
+roots:
+  - id: amazon-root-ca-3
+    file: amazon-root-ca-3.pem
+    subject_cn: Amazon Root CA 3
+    source_url: https://www.amazontrust.com/repository/AmazonRootCA3.pem
+    note: One of three Chrome Root Store roots using ECDSA P-256.
+  - id: globalsign-ecc-root-ca-r4
+    file: globalsign-ecc-root-ca-r4.pem
+    subject_cn: GlobalSign
+    subject_ou: GlobalSign ECC Root CA - R4
+    source_url: https://secure.globalsign.com/cacert/root-r4.crt
+    note: One of three Chrome Root Store roots using ECDSA P-256.
+  - id: e-szigno-root-ca-2017
+    file: e-szigno-root-ca-2017.pem
+    subject_cn: e-Szigno Root CA 2017
+    source_url: https://raw.githubusercontent.com/mozilla/gecko-dev/master/security/nss/lib/ckfw/builtins/certdata.txt
+    note: Extracted from Mozilla certdata.txt entry "e-Szigno Root CA 2017". One of three Chrome Root Store roots using ECDSA P-256.

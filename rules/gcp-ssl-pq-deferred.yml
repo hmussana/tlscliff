@@ -1,0 +1,20 @@
+id: gcp-ssl-pq-deferred
+title: GCP SSL policy defers post-quantum key exchange
+lifecycle: announced
+effective_at: "2027-10-01T00:00:00Z"
+providers:
+  - gcp
+resource_kinds:
+  - gcp_ssl_policy
+check: gcp_ssl_pq_deferred
+sources:
+  - url: https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls
+    local_copy: docs/sources/gcp-lb-post-quantum-tls.md
+remediation: |
+  Only attached SSL policies affect edge TLS. List proxies using this policy
+  (`gcloud compute target-https-proxies list` / `target-ssl-proxies list`, or
+  the regional equivalents). Then either:
+  - patch: `gcloud compute ssl-policies update NAME --post-quantum-key-exchange=ENABLED`
+  - or create a non-DEFERRED policy and reattach it to the proxy.
+  Google documents that DEFERRED only delays hybrid PQ until October 2027;
+  after that date PQ is always on.

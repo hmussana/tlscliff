@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.spec
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.DS_Store
+# Keep unit tests tracked even if a global ignore matches test*.py
+!tests/
+!tests/**/*.py
+!tests/**/fixtures/**
+# Local account-id alias map (contains real account IDs)
+.account_aliases.json
+# Scan outputs
+inventory*.json
+*.report.md
+*.report.json
+*.register.csv
+*.cdx.json
+# Generated wheel bundle (recreate with scripts/sync_share.py)
+src/tlscliff/share/
+# Local agent config
+.cursor/

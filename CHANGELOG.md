@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.1.1 — 2026-12-10
+
+- The project is named **tlscliff**. The mark is unchanged.
+- Readiness summary + JSON/XML/Markdown exports.
+- Azure Key Vault full-chain via Secrets Get; public-trust inference.
+- GCP Target HTTPS/SSL proxy attachment; regional SSL policies via `--locations`.
+- Packaging: Homebrew tap formula, Scoop manifest, GHCR + PyPI workflows.
+- Eval `--format` names the `-o` file and rejects a suffix that belongs to another format.
+
+## 0.1.0 — 2026-12-10
+
+- Initial multi-cloud CLI (`aws` / `az` / `gcp`), dry-run default, brand colours.
+- Rules: Chrome P-256 CA; ALB PQ signal; Azure Front Door PQ KX; GCP SSL `DEFERRED`.
+- Docker / one-file binary / GitHub Release assets.

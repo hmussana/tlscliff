@@ -1,0 +1,20 @@
+id: elb-pq-security-policy
+title: ELB listener not using a documented hybrid post-quantum security policy
+lifecycle: signal
+effective_at: null
+providers:
+  - aws
+resource_kinds:
+  - elb_listener
+check: elb_pq_policy
+sources:
+  - url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+    local_copy: docs/sources/aws-alb-ssl-policies.md
+  - url: https://aws.amazon.com/about-aws/whats-new/2025/11/network-load-balancers-post-quantum-key-exchange-tls/
+    local_copy: docs/sources/aws-elb-pq-announcement-2025-11.md
+remediation: |
+  Update the HTTPS/TLS listener SslPolicy to a documented hybrid PQ policy,
+  for example:
+  `aws elbv2 modify-listener --listener-arn ARN --ssl-policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`
+  (or the FIPS-PQ equivalent). Confirm clients negotiate TLS 1.3 with ML-KEM;
+  TLS 1.2 connections on a PQ policy still use classical key exchange.

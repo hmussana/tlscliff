@@ -1,0 +1,20 @@
+# Listener-selectable ALB/NLB security policies that document hybrid PQ (ML-KEM).
+# Source: docs/sources/aws-alb-ssl-policies.md (AWS ELB docs retrieved 2026-12-09).
+# Backend-only policies are listed separately and are not treated as listener matches.
+source: docs/sources/aws-alb-ssl-policies.md
+listener_selectable_pq_policies:
+  - ELBSecurityPolicy-TLS13-1-3-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Ext2-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Ext1-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-0-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-2-Ext0-FIPS-PQ-2025-09
+  - ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09
+backend_only_pq_policies:
+  - ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP3-FIPS-PQ-2026-07

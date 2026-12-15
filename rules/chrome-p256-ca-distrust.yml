@@ -1,0 +1,33 @@
+id: chrome-p256-ca-distrust
+title: Chrome distrust of ECDSA P-256 CA certificates
+lifecycle: announced
+effective_at: "2027-03-15T00:00:00Z"
+providers: []  # all clouds
+resource_kinds:
+  - acm_certificate
+  - azure_keyvault_certificate
+  - gcp_ssl_certificate
+  - gcp_certificate_manager_certificate
+  - private_ca
+check: chrome_p256_ca_chain
+sources:
+  - url: https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o
+    local_copy: docs/sources/chrome-ccadb-p256-2026-12-03.md
+  - url: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+    local_copy: docs/sources/google-blog-chrome-https-2026-12-03.md
+remediation: |
+  1) Inspect the full chain (leaf → intermediates → root) for any CA certificate
+  whose public key is ECDSA P-256. Leaf P-256 alone is not this rule.
+  2) Obtain a replacement whose CA keys are not P-256 (Chrome recommends P-384
+  or RSA ≥ 3072 for CA keys).
+  3) Deploy by cloud before 2027-03-15 for certificates still valid on that date:
+  AWS ACM — request/reissue a public certificate under a non-P-256 hierarchy and
+  retarget ALB/NLB listeners and CloudFront distributions.
+  Azure — import a new Key Vault certificate version that stores the full chain,
+  then update Front Door / Application Gateway bindings to that version
+  (Secrets Get is required for tlscliff to see the chain).
+  GCP — upload/replace the Certificate Manager or Compute SSL certificate and
+  point the Target HTTPS proxy at it.
+priority_note: |
+  Certificates still valid on 2027-03-15 are ranked above those that expire
+  earlier. Both are reported.
