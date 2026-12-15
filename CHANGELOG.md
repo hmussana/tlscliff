@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 — 2026-12-16
+
+- README images use public URLs so the PyPI page can load the banner and the demo.
+
 ## 0.1.1 — 2026-12-10
 
 - The project is named **tlscliff**. The mark is unchanged.

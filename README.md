@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" alt="tlscliff. Find what breaks before the date. 15 March 2027." width="900" />
+  <img src="https://raw.githubusercontent.com/hmussana/tlscliff/main/assets/banner.png" alt="tlscliff. Find what breaks before the date. 15 March 2027." width="900" />
 </p>
 
 # tlscliff
@@ -9,7 +9,7 @@
 Read-only inventory + evaluation for **AWS**, **Azure**, and **GCP**. Dry-run by default. No host probing. No remediation.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="tlscliff CLI: help, dry-run scan, eval" width="900" />
+  <img src="https://raw.githubusercontent.com/hmussana/tlscliff/main/assets/demo.gif" alt="tlscliff CLI: help, dry-run scan, eval" width="900" />
 </p>
 
 ```bash
