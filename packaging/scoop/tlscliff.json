@@ -6,7 +6,7 @@
   "architecture": {
     "64bit": {
       "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.1/tlscliff-windows-amd64.exe",
-      "hash": "pending-release",
+      "hash": "38ebacc926f214e9488c45e6709044bdbc2c362efa9cd1856c2610c1309995be",
       "bin": [
         [
           "tlscliff-windows-amd64.exe",
@@ -21,7 +21,7 @@
   "autoupdate": {
     "architecture": {
       "64bit": {
-        "url": "https://github.com/hmussana/tlscliff/releases/download/v$version/tlscliff-windows-amd64.exe"
+        "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.1/tlscliff-windows-amd64.exe"
       }
     }
   }

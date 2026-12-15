@@ -9,14 +9,14 @@ class Tlscliff < Formula
   on_macos do
     on_arm do
       url "https://github.com/hmussana/tlscliff/releases/download/v#{version}/tlscliff-darwin-arm64.tar.gz"
-      sha256 "PLACEHOLDER_DARWIN_ARM64"
+      sha256 "833fe39c91beb2754ef8575acbcc61ffe6236d7117cc2f5ba8a11470068c557e"
     end
   end
 
   on_linux do
     on_intel do
       url "https://github.com/hmussana/tlscliff/releases/download/v#{version}/tlscliff-linux-x86_64.tar.gz"
-      sha256 "PLACEHOLDER_LINUX_X86_64"
+      sha256 "56faf2b5695cefc16f20ef8eeb987bfc193629a5fb17791b2708508448021ee6"
     end
   end
 
