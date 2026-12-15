@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="tlscliff" width="140" height="140" />
+  <img src="assets/banner.png" alt="tlscliff. Find what breaks before the date. 15 March 2027." width="900" />
 </p>
 
 # tlscliff
