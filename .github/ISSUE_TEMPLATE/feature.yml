@@ -1,0 +1,23 @@
+name: Feature
+description: A check or workflow tlscliff should grow
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: The deadline or cloud setting, and who hits it. Link a primary source if you have one.
+    validations:
+      required: true
+  - type: dropdown
+    id: cloud
+    attributes:
+      label: Cloud
+      options:
+        - aws
+        - az
+        - gcp
+        - more than one
+    validations:
+      required: true

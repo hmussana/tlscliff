@@ -90,6 +90,7 @@ Least-privilege: [`iam/readonly.json`](iam/readonly.json) · [`iam/az/`](iam/az/
 | [packaging.md](docs/packaging.md) | Homebrew / PyPI / Scoop / GHCR |
 | [brand.md](docs/brand.md) | Palette + mark |
 | [CHANGELOG.md](CHANGELOG.md) | What shipped |
+| [SECURITY.md](SECURITY.md) | How to report a vulnerability |
 
 ## Develop
 
