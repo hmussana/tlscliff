@@ -143,8 +143,8 @@ def banner(cloud: str | None = None) -> None:
     c = get_console()
     assert c is not None and Text is not None and Panel is not None
     title = Text()
-    title.append("t−", style="brand")
-    title.append("minus", style="paper")
+    title.append("tls", style="paper")
+    title.append("cliff", style="brand")
     if cloud:
         title.append("  ", style="mute")
         title.append(cloud, style="ok")

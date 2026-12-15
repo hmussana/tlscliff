@@ -17,9 +17,9 @@ Set PlaybackSpeed 1.05
 Set TypingSpeed 26ms
 
 Hide
-Type "cd /Users/hassan.mussana/my-repos/tminus"
+Type "cd /Users/hassan.mussana/my-repos/tlscliff"
 Enter
-Type "export PATH=/Users/hassan.mussana/my-repos/tminus/.venv/bin:/opt/homebrew/bin:/usr/bin:/bin"
+Type "export PATH=/Users/hassan.mussana/my-repos/tlscliff/.venv/bin:/opt/homebrew/bin:/usr/bin:/bin"
 Enter
 Type "unset NO_COLOR; export FORCE_COLOR=1; export TERM=xterm-256color; export COLORTERM=truecolor"
 Enter
