@@ -49,7 +49,7 @@ jobs:
             python -c "import zipfile; from pathlib import Path; a=Path('release/tlscliff-windows-amd64.exe'); z=Path('release/tlscliff-windows-amd64.zip'); zf=zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED); zf.write(a,a.name); zf.close(); print(z)"
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.asset }}
           path: |
