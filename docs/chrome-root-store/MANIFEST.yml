@@ -1,0 +1,12 @@
+# Chrome Root Store roots used for public-trust classification on Azure/GCP
+# (and AWS Private CA "reaches public root" checks).
+#
+# Source: Chromium net/data/ssl/chrome_root_store/root_store.certs
+# URL: https://raw.githubusercontent.com/chromium/chromium/main/net/data/ssl/chrome_root_store/root_store.certs
+retrieved: "2026-12-16"
+root_count: 95
+file: roots.pem
+note: >
+  PEMs extracted from Chromium's root_store.certs. A chain that completes to a
+  root whose SPKI is in this set is treated as public-trust. Unrecognised
+  self-signed roots stay undeterminable (never private).

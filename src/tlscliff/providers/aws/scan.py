@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any, Protocol
 
 from tlscliff.providers.aws.allowed_ops import ALLOWED_OPERATIONS, assert_operation_allowed
-from tlscliff.cert_parse import analyze_chain, load_vendored_roots
+from tlscliff.cert_parse import analyze_chain, load_chrome_root_store, load_vendored_roots
 from tlscliff.models import (
     AcmCertificate,
     CloudFrontDistribution,
@@ -104,6 +104,7 @@ def scan_account(
     aliaser = aliaser or AccountAliaser()
     clock = clock or datetime.now(timezone.utc)
     vendored = load_vendored_roots()
+    chrome_roots = load_chrome_root_store()
 
     inv = Inventory(
         provider="aws",
@@ -135,10 +136,10 @@ def scan_account(
         )
 
     for region in regions:
-        _collect_acm(inv, factory, profile, region, vendored)
+        _collect_acm(inv, factory, profile, region, vendored, chrome_roots)
         _collect_elbv2(inv, factory, profile, region)
         _collect_kms(inv, factory, profile, region)
-        _collect_pca(inv, factory, profile, region, vendored)
+        _collect_pca(inv, factory, profile, region, vendored, chrome_roots)
 
     _collect_cloudfront(inv, factory, profile)
 
@@ -154,6 +155,7 @@ def _collect_acm(
     profile: str | None,
     region: str,
     vendored: list,
+    chrome_roots: list,
 ) -> None:
     try:
         client = GuardedClient("acm", factory("acm", region_name=region, profile=profile))
@@ -207,6 +209,7 @@ def _collect_acm(
             pem.get("Certificate") or "",
             pem.get("CertificateChain"),
             vendored_roots=vendored,
+            chrome_roots=chrome_roots,
         )
         cert = AcmCertificate(
             arn=arn,
@@ -353,6 +356,7 @@ def _collect_pca(
     profile: str | None,
     region: str,
     vendored: list,
+    chrome_roots: list,
 ) -> None:
     try:
         client = GuardedClient(
@@ -368,8 +372,7 @@ def _collect_pca(
         )
         return
 
-    vendored_subjects = {r.subject.lower() for r in vendored}
-    vendored_spki = {r.spki_sha256 for r in vendored}
+    public_spki = {r.spki_sha256 for r in vendored} | {r.spki_sha256 for r in chrome_roots}
 
     for ca in cas:
         arn = ca["Arn"]
@@ -394,16 +397,19 @@ def _collect_pca(
             pem = client.get_certificate_authority_certificate(CertificateAuthorityArn=arn)
             leaf = pem.get("Certificate") or ""
             chain_pem = pem.get("CertificateChain")
-            chain = analyze_chain(leaf, chain_pem, vendored_roots=vendored)
+            chain = analyze_chain(
+                leaf,
+                chain_pem,
+                vendored_roots=vendored,
+                chrome_roots=chrome_roots,
+            )
             reaches: bool | None
-            if chain.root and chain.root.spki_sha256 in vendored_spki:
+            if chain.matches_chrome_root_store or chain.matches_vendored_p256_root_issuer:
                 reaches = True
-            elif chain.root and chain.root.subject and chain.root.subject.lower() in vendored_subjects:
-                reaches = True
-            elif chain.matches_vendored_p256_root_issuer:
+            elif chain.root and chain.root.spki_sha256 in public_spki:
                 reaches = True
             elif chain.root_present:
-                # Root present but not one of our three — may still be public
+                # Root present but not in the Chrome Root Store — undeterminable
                 reaches = None
             else:
                 reaches = False

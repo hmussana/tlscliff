@@ -44,6 +44,7 @@ class ChainAnalysis:
     has_p256_ca: bool | None = None
     last_issuer: str | None = None
     matches_vendored_p256_root_issuer: bool | None = None
+    matches_chrome_root_store: bool | None = None
     chain_complete_to_root: bool | None = None
     parse_error: str | None = None
     notes: list[str] = field(default_factory=list)
@@ -248,6 +249,7 @@ def _chain_from_dict(data: dict[str, Any]) -> ChainAnalysis:
         has_p256_ca=data.get("has_p256_ca"),
         last_issuer=data.get("last_issuer"),
         matches_vendored_p256_root_issuer=data.get("matches_vendored_p256_root_issuer"),
+        matches_chrome_root_store=data.get("matches_chrome_root_store"),
         chain_complete_to_root=data.get("chain_complete_to_root"),
         parse_error=data.get("parse_error"),
         notes=list(data.get("notes") or []),

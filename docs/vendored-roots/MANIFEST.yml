@@ -1,6 +1,8 @@
 # Public P-256 roots referenced by Chrome's 2026-12-03 announcement.
 # Used when ACM CertificateChain omits the root: if the leaf/chain's last
 # Issuer subject matches one of these, the Chrome rule returns match.
+# Full public-root classification uses docs/chrome-root-store/ (Chrome Root Store).
+# These three PEMs remain for omitted-root issuer matching on the P-256 distrust case.
 retrieved: "2026-12-09"
 roots:
   - id: amazon-root-ca-3

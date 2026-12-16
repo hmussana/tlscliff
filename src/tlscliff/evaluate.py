@@ -94,6 +94,7 @@ def _chrome_outcome_from_chain(chain) -> tuple[Outcome, dict]:
         "root_present": chain.root_present,
         "last_issuer": chain.last_issuer,
         "matches_vendored_p256_root_issuer": chain.matches_vendored_p256_root_issuer,
+        "matches_chrome_root_store": chain.matches_chrome_root_store,
         "leaf_key_type": chain.leaf.key_type if chain.leaf else None,
         "notes": chain.notes,
     }
@@ -176,8 +177,8 @@ def _chrome_for_provider_cert(
                 **evidence,
                 "reason": (
                     "public-trust unknown — Chrome rule applies to public Root Store "
-                    "chains; mark inventory is_public_trust or complete the chain to a "
-                    "known public/private root"
+                    "chains; mark inventory is_public_trust=true/false, or complete the "
+                    "chain to a root in the shipped Chrome Root Store"
                 ),
             },
             remediation=rule.remediation,

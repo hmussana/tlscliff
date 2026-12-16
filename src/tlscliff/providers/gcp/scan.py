@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from tlscliff.cert_parse import analyze_chain, load_vendored_roots
+from tlscliff.cert_parse import analyze_chain, load_chrome_root_store, load_vendored_roots
 from tlscliff.models import (
     CoverageGap,
     Inventory,
@@ -74,6 +74,7 @@ def scan_project(
     aliaser = aliaser or AccountAliaser()
     clock = clock or datetime.now(timezone.utc)
     vendored = load_vendored_roots()
+    chrome_roots = load_chrome_root_store()
 
     project_id = project
     if not project_id:
@@ -108,10 +109,10 @@ def scan_project(
         ],
     )
 
-    _collect_ssl_certs(inv, project_id, vendored, clients)
+    _collect_ssl_certs(inv, project_id, vendored, chrome_roots, clients)
     attachments = _collect_proxy_attachments(inv, project_id, clients, locations)
     _collect_ssl_policies(inv, project_id, clients, attachments, locations)
-    _collect_cert_manager(inv, project_id, locations, vendored, clients)
+    _collect_cert_manager(inv, project_id, locations, vendored, chrome_roots, clients)
     _collect_kms(inv, project_id, locations, clients)
 
     if not include_account_ids:
@@ -131,6 +132,7 @@ def _collect_ssl_certs(
     inv: Inventory,
     project: str,
     vendored: list,
+    chrome_roots: list,
     clients: dict[str, Any] | None,
 ) -> None:
     try:
@@ -178,7 +180,12 @@ def _collect_ssl_certs(
             parsed = load_pem_certificates(leaf, label=name)
             leaf_pem = _one_pem(parsed[0])
             chain_pem = "".join(_one_pem(c) for c in parsed[1:]) if len(parsed) > 1 else None
-            chain = analyze_chain(leaf_pem, chain_pem, vendored_roots=vendored)
+            chain = analyze_chain(
+                leaf_pem,
+                chain_pem,
+                vendored_roots=vendored,
+                chrome_roots=chrome_roots,
+            )
             inv.certificates.append(
                 ProviderCertificate(
                     resource_id=rid,
@@ -415,6 +422,7 @@ def _collect_cert_manager(
     project: str,
     locations: list[str],
     vendored: list,
+    chrome_roots: list,
     clients: dict[str, Any] | None,
 ) -> None:
     try:
@@ -470,7 +478,12 @@ def _collect_cert_manager(
                 chain_pem = (
                     "".join(_one_pem(c) for c in parsed[1:]) if len(parsed) > 1 else None
                 )
-                chain = analyze_chain(leaf_pem, chain_pem, vendored_roots=vendored)
+                chain = analyze_chain(
+                leaf_pem,
+                chain_pem,
+                vendored_roots=vendored,
+                chrome_roots=chrome_roots,
+            )
                 inv.certificates.append(
                     ProviderCertificate(
                         resource_id=name,

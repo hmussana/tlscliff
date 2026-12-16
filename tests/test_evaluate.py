@@ -151,6 +151,45 @@ def test_elb_signal_match_and_exit_codes() -> None:
     assert exit_code(findings, strict_signals=True) == 1
 
 
+def test_acm_private_type_is_not_applicable(cert_factory) -> None:
+    """AWS ACM Type=PRIVATE must stay NOT_APPLICABLE even with a P-256 CA."""
+    pems = cert_factory(ca_curve="P-256", include_root=True)
+    chain = analyze_chain(pems["leaf"], pems["chain"])
+    cert = AcmCertificate(
+        arn="arn:aws:acm:eu-central-1:111122223333:certificate/private",
+        region="eu-central-1",
+        not_after="2028-01-01T00:00:00Z",
+        collection_status="collected",
+        chain=chain,
+        type="PRIVATE",
+    )
+    findings = evaluate_inventory(_inv_with_cert(cert), rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.NOT_APPLICABLE
+    assert exit_code(findings) == 0
+
+
+def test_acm_imported_public_p256_is_match(cert_factory) -> None:
+    pems = cert_factory(ca_curve="P-256", include_root=True)
+    chain = analyze_chain(pems["leaf"], pems["chain"])
+    cert = AcmCertificate(
+        arn="arn:aws:acm:eu-central-1:111122223333:certificate/imported",
+        region="eu-central-1",
+        not_after="2028-01-01T00:00:00Z",
+        collection_status="collected",
+        chain=chain,
+        type="IMPORTED",
+    )
+    findings = evaluate_inventory(
+        _inv_with_cert(cert),
+        rules=load_rules(),
+        clock=dt.datetime(2026, 12, 10, tzinfo=dt.timezone.utc),
+    )
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.MATCH
+    assert exit_code(findings) == 1
+
+
 def test_elb_pq_policy_is_no_match() -> None:
     inv = Inventory(
         regions=["eu-central-1"],

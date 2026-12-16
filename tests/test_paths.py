@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from tlscliff.paths import (
+    CHROME_ROOT_STORE_DIR,
     DATA_DIR,
     IAM_POLICY_PATH,
     REPO_ROOT,
@@ -19,6 +20,8 @@ def test_find_repo_root_has_expected_layout() -> None:
     assert DATA_DIR.is_dir()
     assert IAM_POLICY_PATH.is_file()
     assert VENDORED_ROOTS_DIR.is_dir()
+    assert CHROME_ROOT_STORE_DIR.is_dir()
+    assert (CHROME_ROOT_STORE_DIR / "roots.pem").is_file()
     assert (RULES_DIR / "chrome-p256-ca-distrust.yml").is_file()
 
 

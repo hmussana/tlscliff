@@ -8,7 +8,11 @@
 
 ## Excerpt
 
-ALB and NLB support opt-in TLS security policies with hybrid post-quantum key agreement (ML-KEM). Available in commercial, GovCloud, and China regions. Update HTTPS/TLS listeners to a PQ-TLS policy to enable.
+ALB and NLB launched hybrid post-quantum key agreement (ML-KEM) as an opt-in TLS security policy feature (November 2025). Available in commercial, GovCloud, and China regions.
+
+## Defaults (follow-up from current ALB/NLB SSL policy docs)
+
+Hybrid PQ needs a PQ security policy on the listener. The console now defaults new HTTPS/TLS listeners to `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09`; the CLI, CloudFormation, and CDK still default to `ELBSecurityPolicy-2016-08`. See [`aws-alb-ssl-policies.md`](aws-alb-ssl-policies.md).
 
 ## Use in tlscliff
 

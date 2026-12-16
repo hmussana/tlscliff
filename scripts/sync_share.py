@@ -20,6 +20,7 @@ def main() -> None:
     docs.mkdir()
     shutil.copytree(ROOT / "docs" / "sources", docs / "sources")
     shutil.copytree(ROOT / "docs" / "vendored-roots", docs / "vendored-roots")
+    shutil.copytree(ROOT / "docs" / "chrome-root-store", docs / "chrome-root-store")
     schemas = ROOT / "docs" / "schemas"
     if schemas.is_dir():
         shutil.copytree(schemas, docs / "schemas")

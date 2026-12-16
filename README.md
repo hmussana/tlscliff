@@ -24,7 +24,7 @@ Cloud estates still carry classical crypto that browsers and load balancers are 
 | Deadline / signal | What tlscliff checks | Primary source |
 |---|---|---|
 | **2027-03-15** — Chrome distrust of ECDSA P-256 CAs | Cert chains with a P-256 CA (any cloud) | [CCADB](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o) · [Chrome blog](https://blog.google/security/keeping-https-connections-safe-in-chrome/) |
-| ALB hybrid PQ TLS policies | Listener not on a documented PQ policy | [AWS ALB SSL policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) · [PQ announcement](https://aws.amazon.com/about-aws/whats-new/2025/11/network-load-balancers-post-quantum-key-exchange-tls/) |
+| ALB/NLB hybrid PQ TLS policies | Listener not on a documented PQ policy (console defaults to one; CLI / CloudFormation / CDK still default to `ELBSecurityPolicy-2016-08`) | [AWS ALB SSL policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) · [PQ announcement](https://aws.amazon.com/about-aws/whats-new/2025/11/network-load-balancers-post-quantum-key-exchange-tls/) |
 | Azure Front Door key exchange | Custom domain without hybrid PQ KX | [Front Door TLS KX](https://learn.microsoft.com/en-us/azure/frontdoor/tls-key-exchange-policy) |
 | **2027-10** — GCP PQ deferral ends | SSL policy still `DEFERRED` | [GCP post-quantum TLS](https://docs.cloud.google.com/load-balancing/docs/post-quantum-tls) |
 
@@ -71,7 +71,7 @@ tlscliff gcp scan --project my-proj --locations global --execute -o gcp.json
 tlscliff gcp eval --inventory gcp.json
 ```
 
-`eval` prints a **readiness** summary first (`READY` / `AT_RISK` / `UNKNOWN` / `SIGNALS_ONLY`) with metrics like `1/1 certs need attention`. Exit codes: `0` clean · `1` announced/enforced match · `2` undeterminable. Signals affect exit only with `--strict-signals`.
+`eval` prints a **readiness** summary first (`READY` / `AT_RISK` / `UNKNOWN` / `SIGNALS_ONLY`) with metrics like `1/1 certs need attention`. Exit codes for dated rules: `0` clean · `1` announced/enforced match · `2` undeterminable (also used for scan/usage errors). The PQ checks (ALB/NLB, Azure Front Door) count toward the exit code only with `--strict-signals`.
 
 ```bash
 tlscliff aws eval --inventory inventory.json                 # terminal summary

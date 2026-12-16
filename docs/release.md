@@ -5,7 +5,7 @@ Goal: tag → CI builds OS binaries → GitHub Release with assets + checksums.
 ## Prerequisites
 
 - Repo secrets: the default `GITHUB_TOKEN` is enough to publish the release
-- Version in [`pyproject.toml`](../pyproject.toml) **and** [`src/tlscliff/__init__.py`](../src/tlscliff/__init__.py) matches the tag (`0.1.3` ↔ `v0.1.3`)
+- Version in [`pyproject.toml`](../pyproject.toml) **and** [`src/tlscliff/__init__.py`](../src/tlscliff/__init__.py) matches the tag (`0.1.4` ↔ `v0.1.4`)
 - Changelog entry for that version in [`CHANGELOG.md`](../CHANGELOG.md)
 
 ## Cut a release
@@ -13,12 +13,12 @@ Goal: tag → CI builds OS binaries → GitHub Release with assets + checksums.
 ```bash
 # 1. Bump version + changelog, commit as yourself
 git status
-git commit -am "Release v0.1.3"
+git commit -am "Release v0.1.4"
 
 # 2. Tag and push (triggers .github/workflows/release.yml + docker.yml)
-git tag -s -a v0.1.3 -m "tlscliff v0.1.3"
+git tag -s -a v0.1.4 -m "tlscliff v0.1.4"
 git push origin main
-git push origin v0.1.3
+git push origin v0.1.4
 ```
 
 CI builds:
@@ -35,12 +35,12 @@ macOS assets are attached from a Mac after the release exists:
 .venv/bin/python scripts/build_binary.py --output dist/tlscliff
 cp dist/tlscliff dist/tlscliff-darwin-arm64
 tar -C dist -czf dist/tlscliff-darwin-arm64.tar.gz tlscliff-darwin-arm64
-gh release upload v0.1.3 \
+gh release upload v0.1.4 \
   dist/tlscliff-darwin-arm64 \
   dist/tlscliff-darwin-arm64.tar.gz \
   --clobber
 # Rebuild SHA256SUMS from every asset, then upload it again with --clobber.
-python scripts/update_homebrew_sha.py --tag v0.1.3
+python scripts/update_homebrew_sha.py --tag v0.1.4
 # push Formula/tlscliff.rb and bucket/tlscliff.json into hmussana/homebrew-tap
 ```
 

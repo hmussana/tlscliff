@@ -59,6 +59,7 @@ def cert_factory():
     def _make(
         *,
         ca_curve: str = "P-256",
+        root_curve: str | None = None,
         leaf_curve: str = "P-256",
         include_root: bool = True,
         not_after: dt.datetime | None = None,
@@ -79,7 +80,7 @@ def cert_factory():
                 return rsa.generate_private_key(public_exponent=65537, key_size=2048)
             raise ValueError(curve)
 
-        root_key = key_for(ca_curve)
+        root_key = key_for(root_curve or ca_curve)
         inter_key = key_for(ca_curve)
         leaf_key = key_for(leaf_curve)
 

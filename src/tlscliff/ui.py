@@ -549,6 +549,7 @@ def _evidence_lines(evidence: dict[str, Any]) -> list[str]:
         "chain_note",
         "is_public_trust",
         "matches_vendored_p256_root_issuer",
+        "matches_chrome_root_store",
         "root_present",
         "load_balancer_arn",
     }

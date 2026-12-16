@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed25519, ed448, r
 from cryptography.x509.oid import ExtensionOID, NameOID
 
 from tlscliff.models import ChainAnalysis, CertSummary
-from tlscliff.paths import VENDORED_ROOTS_DIR
+from tlscliff.paths import CHROME_ROOT_STORE_DIR, VENDORED_ROOTS_DIR
 
 MAX_PEM_BYTES = 2 * 1024 * 1024  # 2 MiB hard cap
 
@@ -137,6 +137,34 @@ def load_vendored_roots(directory: Path | None = None) -> list[VendoredRoot]:
     return roots
 
 
+def load_chrome_root_store(directory: Path | None = None) -> list[VendoredRoot]:
+    """Load the shipped Chrome Root Store PEM bundle."""
+    import warnings
+
+    root_dir = directory or CHROME_ROOT_STORE_DIR
+    bundle = root_dir / "roots.pem"
+    roots: list[VendoredRoot] = []
+    if not bundle.is_file():
+        return roots
+    # One Chromium-shipped root historically uses a non-positive serial; cryptography
+    # warns today and may refuse it later. Keep loading with the warning suppressed.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        certs = load_pem_certificates(bundle.read_text(), label="chrome-root-store")
+    for cert in certs:
+        roots.append(
+            VendoredRoot(
+                path=bundle,
+                cert=cert,
+                subject=_name_to_str(cert.subject),
+                subject_cn=_cn(cert.subject),
+                key_type=key_type_of(cert.public_key()),
+                spki_sha256=spki_sha256(cert),
+            )
+        )
+    return roots
+
+
 def issuer_matches_vendored_p256_root(issuer: str, roots: list[VendoredRoot]) -> bool:
     issuer_l = issuer.lower()
     for root in roots:
@@ -158,8 +186,11 @@ def analyze_chain(
     chain_pem: str | None,
     *,
     vendored_roots: list[VendoredRoot] | None = None,
+    chrome_roots: list[VendoredRoot] | None = None,
 ) -> ChainAnalysis:
     roots = vendored_roots if vendored_roots is not None else load_vendored_roots()
+    crs = chrome_roots if chrome_roots is not None else load_chrome_root_store()
+    crs_spki = {r.spki_sha256 for r in crs}
     notes: list[str] = []
     try:
         leaf_certs = load_pem_certificates(leaf_pem, label="leaf")
@@ -187,14 +218,13 @@ def analyze_chain(
     leaf_sum = summarize(leaf)
     inter_sums = [summarize(c) for c in intermediates]
 
-    # Identify root if present (self-signed CA at end, or matches vendored SPKI)
+    # Identify root if present (self-signed CA at end, or matches known public SPKI)
+    known_spki = {r.spki_sha256 for r in roots} | crs_spki
     root_cert: x509.Certificate | None = None
     remaining = list(intermediates)
     if remaining:
         last = remaining[-1]
-        if last.subject == last.issuer or any(
-            spki_sha256(last) == r.spki_sha256 for r in roots
-        ):
+        if last.subject == last.issuer or spki_sha256(last) in known_spki:
             root_cert = last
             remaining = remaining[:-1]
             inter_sums = [summarize(c) for c in remaining]
@@ -209,8 +239,28 @@ def analyze_chain(
         last_issuer = _name_to_str(intermediates[-1].issuer)
 
     matches_vendored: bool | None = None
-    if root_cert is None:
+    matches_crs: bool | None = None
+    if root_cert is not None:
+        root_spki = spki_sha256(root_cert)
+        root_subject = _name_to_str(root_cert.subject).lower()
+        matches_vendored = any(
+            root_spki == r.spki_sha256 or root_subject == r.subject.lower()
+            for r in roots
+            if r.key_type == "ECDSA_P256"
+        )
+        matches_crs = root_spki in crs_spki
+        if matches_crs:
+            notes.append("Chain root matches the shipped Chrome Root Store")
+        elif matches_vendored:
+            notes.append("Chain root matches a vendored P-256 public root")
+        else:
+            notes.append(
+                "Chain completes to a self-signed root that is not in the Chrome Root Store; "
+                "public-trust left undeterminable"
+            )
+    else:
         matches_vendored = issuer_matches_vendored_p256_root(last_issuer, roots)
+        matches_crs = False
         if matches_vendored:
             has_p256_ca = True
             notes.append(
@@ -230,6 +280,7 @@ def analyze_chain(
         has_p256_ca=has_p256_ca,
         last_issuer=last_issuer,
         matches_vendored_p256_root_issuer=matches_vendored,
+        matches_chrome_root_store=matches_crs,
         chain_complete_to_root=root_cert is not None,
         notes=notes,
     )

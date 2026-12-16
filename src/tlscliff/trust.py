@@ -8,19 +8,23 @@ from tlscliff.models import ChainAnalysis
 def infer_public_trust(chain: ChainAnalysis | None) -> bool | None:
     """Best-effort public-trust guess from chain shape.
 
-    - Matches a vendored public P-256 root issuer → public
-    - Completes to a non-vendored self-signed root → private
-    - Otherwise unknown (caller should leave Chrome undeterminable)
+    Returns:
+    - ``True`` when the chain root is in the shipped Chrome Root Store, or when
+      an omitted root's issuer matches one of the three vendored Chrome Root
+      Store ECDSA P-256 roots (Amazon Root CA 3, GlobalSign ECC R4, e-Szigno 2017)
+    - ``None`` when trust cannot be decided — including a complete chain that
+      ends at a self-signed root the tool does not recognise
+
+    Never returns ``False`` from chain shape alone. An unknown self-signed root
+    must not be treated as private: that would class a public P-256 CA chain as
+    ``not_applicable`` and silently pass the Chrome rule on Azure Key Vault and
+    GCP uploads. Callers that know the cert is private (AWS ACM
+    ``Type == PRIVATE``) set ``is_public_trust`` explicitly instead.
     """
     if chain is None:
         return None
+    if chain.matches_chrome_root_store:
+        return True
     if chain.matches_vendored_p256_root_issuer:
         return True
-    if (
-        chain.chain_complete_to_root
-        and chain.root is not None
-        and chain.root.is_self_signed
-        and not chain.matches_vendored_p256_root_issuer
-    ):
-        return False
     return None

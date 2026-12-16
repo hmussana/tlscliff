@@ -13,6 +13,7 @@ def _looks_like_root(path: Path) -> bool:
         and (path / "data").is_dir()
         and (path / "iam" / "readonly.json").is_file()
         and (path / "docs" / "vendored-roots").is_dir()
+        and (path / "docs" / "chrome-root-store").is_dir()
     )
 
 
@@ -45,7 +46,8 @@ def find_repo_root() -> Path:
         return bundled
 
     raise RuntimeError(
-        "Cannot locate tlscliff data (rules/, data/, iam/, docs/vendored-roots)."
+        "Cannot locate tlscliff data (rules/, data/, iam/, docs/vendored-roots, "
+        "docs/chrome-root-store)."
     )
 
 
@@ -57,6 +59,7 @@ REPO_ROOT = find_repo_root()
 RULES_DIR = REPO_ROOT / "rules"
 SOURCES_DIR = REPO_ROOT / "docs" / "sources"
 VENDORED_ROOTS_DIR = REPO_ROOT / "docs" / "vendored-roots"
+CHROME_ROOT_STORE_DIR = REPO_ROOT / "docs" / "chrome-root-store"
 DATA_DIR = REPO_ROOT / "data"
 IAM_POLICY_PATH = REPO_ROOT / "iam" / "readonly.json"
 CYCLONEDX_SCHEMA_PATH = REPO_ROOT / "docs" / "schemas" / "bom-1.5.schema.json"

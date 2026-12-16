@@ -15,7 +15,7 @@ Formula source of truth in this repo: [`packaging/homebrew/tlscliff.rb`](../pack
 After each release:
 
 ```bash
-python scripts/update_homebrew_sha.py --tag v0.1.3
+python scripts/update_homebrew_sha.py --tag v0.1.4
 # copy Formula/tlscliff.rb and bucket/tlscliff.json into hmussana/homebrew-tap and push
 ```
 

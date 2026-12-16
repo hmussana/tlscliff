@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime as dt
 
 from tlscliff.cert_parse import analyze_chain
-from tlscliff.evaluate import evaluate_inventory, exit_code
+from tlscliff.evaluate import _chrome_outcome_from_chain, evaluate_inventory, exit_code
 from tlscliff.models import (
     Inventory,
     Lifecycle,
@@ -12,6 +12,7 @@ from tlscliff.models import (
     TlsPolicyBinding,
 )
 from tlscliff.rules import load_rules
+from tlscliff.trust import infer_public_trust
 
 
 def test_chrome_on_azure_keyvault_cert(cert_factory) -> None:
@@ -155,6 +156,178 @@ def test_chrome_public_trust_unknown_is_undeterminable(cert_factory) -> None:
     chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
     assert chrome.outcome == Outcome.UNDETERMINABLE
     assert "public-trust unknown" in chrome.evidence["reason"]
+
+
+def _we1_like_chain(cert_factory):
+    pems = cert_factory(
+        ca_curve="P-256",
+        root_curve="P-384",
+        leaf_curve="P-256",
+        include_root=True,
+        self_signed_root_cn="GTS Root R4",
+        ca_cn="WE1",
+    )
+    return analyze_chain(pems["leaf"], pems["chain"])
+
+
+def test_p256_ca_under_unrecognised_public_root_is_not_silent_pass(cert_factory) -> None:
+    """WE1-shaped chain: P-256 intermediate under a non-vendored P-384 root.
+
+    Google's WE1 under GTS Root R4 is the public case: has_p256_ca is true, the
+    root is public but not one of the three vendored P-256 roots. Inference must
+    not class that root as private (which yielded NOT_APPLICABLE / silent pass).
+    """
+    chain = _we1_like_chain(cert_factory)
+    assert chain.has_p256_ca is True
+    assert chain.chain_complete_to_root is True
+    assert chain.matches_vendored_p256_root_issuer is False
+    assert infer_public_trust(chain) is None
+
+    chain_only, _ = _chrome_outcome_from_chain(chain)
+    assert chain_only == Outcome.MATCH
+
+    inv = Inventory(
+        provider="az",
+        certificates=[
+            ProviderCertificate(
+                resource_id="kv/certs/we1-like",
+                resource_kind="azure_keyvault_certificate",
+                name="we1-like",
+                not_after="2028-01-01T00:00:00Z",
+                collection_status="collected",
+                chain=chain,
+                is_public_trust=infer_public_trust(chain),
+            )
+        ],
+    )
+    findings = evaluate_inventory(inv, rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.UNDETERMINABLE
+    assert chrome.outcome != Outcome.NOT_APPLICABLE
+    assert "public-trust unknown" in chrome.evidence["reason"]
+
+
+def test_we1_like_on_gcp_is_not_silent_pass(cert_factory) -> None:
+    chain = _we1_like_chain(cert_factory)
+    inv = Inventory(
+        provider="gcp",
+        certificates=[
+            ProviderCertificate(
+                resource_id="projects/p/locations/global/sslCertificates/we1",
+                resource_kind="gcp_ssl_certificate",
+                name="we1",
+                not_after="2028-01-01T00:00:00Z",
+                collection_status="collected",
+                chain=chain,
+                is_public_trust=infer_public_trust(chain),
+            )
+        ],
+    )
+    findings = evaluate_inventory(inv, rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.UNDETERMINABLE
+    assert chrome.outcome != Outcome.NOT_APPLICABLE
+
+
+def test_we1_like_explicit_public_trust_is_match(cert_factory) -> None:
+    chain = _we1_like_chain(cert_factory)
+    inv = Inventory(
+        provider="az",
+        certificates=[
+            ProviderCertificate(
+                resource_id="kv/certs/we1-like",
+                resource_kind="azure_keyvault_certificate",
+                name="we1-like",
+                not_after="2028-01-01T00:00:00Z",
+                collection_status="collected",
+                chain=chain,
+                is_public_trust=True,
+            )
+        ],
+    )
+    findings = evaluate_inventory(inv, rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.MATCH
+
+
+def test_real_gts_root_r4_chain_is_match(cert_factory) -> None:
+    """P-256 CA under the real Chrome Root Store GTS Root R4 → MATCH."""
+    from pathlib import Path
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+
+    from tlscliff.paths import CHROME_ROOT_STORE_DIR
+
+    roots_pem = (Path(CHROME_ROOT_STORE_DIR) / "roots.pem").read_bytes()
+    begin = b"-----BEGIN CERTIFICATE-----"
+    end = b"-----END CERTIFICATE-----"
+    gts = None
+    start = 0
+    while True:
+        i = roots_pem.find(begin, start)
+        if i < 0:
+            break
+        j = roots_pem.find(end, i)
+        block = roots_pem[i : j + len(end)]
+        cert = x509.load_pem_x509_certificate(block)
+        if "GTS Root R4" in cert.subject.rfc4514_string():
+            gts = cert
+            break
+        start = j + len(end)
+    assert gts is not None
+
+    pems = cert_factory(
+        ca_curve="P-256",
+        include_root=False,
+        issuer_cn="GTS Root R4",
+        ca_cn="WE1",
+    )
+    chain_pem = pems["chain"] + gts.public_bytes(serialization.Encoding.PEM).decode()
+    chain = analyze_chain(pems["leaf"], chain_pem)
+    assert chain.matches_chrome_root_store is True
+    assert chain.has_p256_ca is True
+    assert infer_public_trust(chain) is True
+
+    inv = Inventory(
+        provider="az",
+        certificates=[
+            ProviderCertificate(
+                resource_id="kv/certs/we1-gts",
+                resource_kind="azure_keyvault_certificate",
+                name="we1-gts",
+                not_after="2028-01-01T00:00:00Z",
+                collection_status="collected",
+                chain=chain,
+                is_public_trust=infer_public_trust(chain),
+            )
+        ],
+    )
+    findings = evaluate_inventory(inv, rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.MATCH
+
+
+def test_explicit_private_trust_stays_not_applicable(cert_factory) -> None:
+    chain = _we1_like_chain(cert_factory)
+    inv = Inventory(
+        provider="az",
+        certificates=[
+            ProviderCertificate(
+                resource_id="kv/certs/private",
+                resource_kind="azure_keyvault_certificate",
+                name="private",
+                not_after="2028-01-01T00:00:00Z",
+                collection_status="collected",
+                chain=chain,
+                is_public_trust=False,
+            )
+        ],
+    )
+    findings = evaluate_inventory(inv, rules=load_rules())
+    chrome = next(f for f in findings if f.rule_id == "chrome-p256-ca-distrust")
+    assert chrome.outcome == Outcome.NOT_APPLICABLE
+
 
 
 def test_gcp_ssl_enabled_no_match() -> None:

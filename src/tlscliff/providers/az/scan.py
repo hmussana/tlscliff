@@ -6,7 +6,7 @@ import base64
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from tlscliff.cert_parse import analyze_chain, load_vendored_roots
+from tlscliff.cert_parse import analyze_chain, load_chrome_root_store, load_vendored_roots
 from tlscliff.models import (
     CoverageGap,
     Inventory,
@@ -69,6 +69,7 @@ def scan_subscription(
     aliaser = aliaser or AccountAliaser()
     clock = clock or datetime.now(timezone.utc)
     vendored = load_vendored_roots()
+    chrome_roots = load_chrome_root_store()
 
     try:
         from azure.identity import DefaultAzureCredential
@@ -110,7 +111,7 @@ def scan_subscription(
         ],
     )
 
-    _collect_keyvault(inv, cred, sub, vendored)
+    _collect_keyvault(inv, cred, sub, vendored, chrome_roots)
     _collect_app_gateways(inv, cred, sub)
     _collect_frontdoor(inv, cred, sub)
 
@@ -119,7 +120,9 @@ def scan_subscription(
     return inv
 
 
-def _collect_keyvault(inv: Inventory, cred: Any, sub: str, vendored: list) -> None:
+def _collect_keyvault(
+    inv: Inventory, cred: Any, sub: str, vendored: list, chrome_roots: list
+) -> None:
     try:
         from azure.keyvault.certificates import CertificateClient
         from azure.keyvault.keys import KeyClient
@@ -169,7 +172,12 @@ def _collect_keyvault(inv: Inventory, cred: Any, sub: str, vendored: list) -> No
                         vault_uri=vault_uri,
                         cert_name=name,
                     )
-                    chain = analyze_chain(pem["leaf"], pem.get("chain"), vendored_roots=vendored)
+                    chain = analyze_chain(
+                        pem["leaf"],
+                        pem.get("chain"),
+                        vendored_roots=vendored,
+                        chrome_roots=chrome_roots,
+                    )
                     note = "Azure Key Vault certificate at scan time"
                     if not pem.get("chain"):
                         note += " (leaf only — secrets get failed or chain absent)"

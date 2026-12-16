@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.4 — 2026-12-16
+
+- Ship the Chrome Root Store and classify Azure/GCP chains against it. An unrecognised self-signed root is undeterminable, never private (fixes the silent Chrome-rule pass for P-256 CAs under roots like GTS Root R4).
+- AWS PQ source notes and README: console defaults to a PQ listener policy; CLI / CloudFormation / CDK still default to `ELBSecurityPolicy-2016-08`.
+- README exit-code wording: PQ signal rules affect exit only with `--strict-signals`.
+- Tests: WE1-shaped silent-pass regression (Azure + GCP), real GTS Root R4 MATCH, explicit public/private trust, ACM PRIVATE vs IMPORTED, exit-code contract, banner wordmark.
+
 ## 0.1.3 — 2026-12-16
 
 - Published builds show the tlscliff terminal banner.
