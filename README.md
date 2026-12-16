@@ -42,16 +42,17 @@ Local copies live under [`docs/sources/`](docs/sources/). Outcomes are `match` /
 | [Docker](docs/install.md#docker) | ✓ | ✓ | ✓ |
 | [Build from source](docs/install.md#from-source) | ✓ | ✓ | ✓ |
 
-**Quickest today** (after a release asset exists):
+Published binaries are Apple silicon, Linux x86_64, and Windows x64.
+
+**Quickest today** (Apple silicon):
 
 ```bash
-# macOS / Linux — pick the asset that matches your OS/arch from the release page
-curl -fsSL -o tlscliff "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)"
+curl -fsSL -o tlscliff "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-darwin-arm64"
 chmod +x tlscliff && sudo mv tlscliff /usr/local/bin/
 tlscliff --help
 ```
 
-Full OS steps: **[docs/install.md](docs/install.md)**.
+Linux x86_64, Windows x64, Homebrew, and Scoop: **[docs/install.md](docs/install.md)**.
 
 Azure / GCP SDKs are optional: `pip install 'tlscliff[az]'`, `'tlscliff[gcp]'`, or `'tlscliff[all]'`. The release binary covers the core CLI (AWS deps bundled); use pipx/Docker for az/gcp extras until those land in the binary.
 

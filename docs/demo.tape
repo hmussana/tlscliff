@@ -1,5 +1,5 @@
 # Terminal demo embedded at the top of README.
-# Regenerate: vhs docs/demo.tape
+# Regenerate from the repo root: env -u NO_COLOR FORCE_COLOR=1 vhs docs/demo.tape
 # Important: agent shells often export NO_COLOR=1 — unset it or the GIF is plain.
 Output assets/demo.gif
 Require tlscliff
@@ -17,9 +17,7 @@ Set PlaybackSpeed 1.05
 Set TypingSpeed 26ms
 
 Hide
-Type "cd /Users/hassan.mussana/my-repos/tlscliff"
-Enter
-Type "export PATH=/Users/hassan.mussana/my-repos/tlscliff/.venv/bin:/opt/homebrew/bin:/usr/bin:/bin"
+Type "export PATH=\"$PWD/.venv/bin:/opt/homebrew/bin:/usr/bin:/bin\""
 Enter
 Type "unset NO_COLOR; export FORCE_COLOR=1; export TERM=xterm-256color; export COLORTERM=truecolor"
 Enter

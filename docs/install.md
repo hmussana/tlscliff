@@ -6,14 +6,15 @@ Pick one path. Prefer a **release binary** or **Docker** if you do not want a Py
 
 Assets are published on [GitHub Releases](https://github.com/hmussana/tlscliff/releases) as:
 
-`tlscliff-<os>-<arch>` — e.g. `tlscliff-darwin-arm64`, `tlscliff-linux-x86_64`, `tlscliff-windows-amd64.exe`
+Published assets are `tlscliff-darwin-arm64`, `tlscliff-linux-x86_64`, and `tlscliff-windows-amd64.exe`.
 
 ### macOS
 
+Apple silicon only.
+
 ```bash
-ARCH=$(uname -m)   # arm64 or x86_64
 curl -fsSL -o tlscliff \
-  "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-darwin-${ARCH}"
+  "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-darwin-arm64"
 chmod +x tlscliff
 sudo mv tlscliff /usr/local/bin/   # or: mkdir -p ~/bin && mv tlscliff ~/bin && export PATH="$HOME/bin:$PATH"
 tlscliff --help
@@ -27,12 +28,11 @@ xattr -d com.apple.quarantine "$(command -v tlscliff)"
 
 ### Linux
 
+x86_64 only.
+
 ```bash
-ARCH=$(uname -m)   # x86_64 or aarch64
-# release uses x86_64 / arm64 naming — map aarch64 → arm64
-case "$ARCH" in aarch64) ARCH=arm64 ;; esac
 curl -fsSL -o tlscliff \
-  "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-linux-${ARCH}"
+  "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-linux-x86_64"
 chmod +x tlscliff
 sudo mv tlscliff /usr/local/bin/
 tlscliff --help
@@ -40,9 +40,10 @@ tlscliff --help
 
 ### Windows (PowerShell)
 
+Windows x64.
+
 ```powershell
-$arch = if ($env:PROCESSOR_ARCHITECTURE -eq "ARM64") { "arm64" } else { "amd64" }
-Invoke-WebRequest -Uri "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-windows-$arch.exe" `
+Invoke-WebRequest -Uri "https://github.com/hmussana/tlscliff/releases/latest/download/tlscliff-windows-amd64.exe" `
   -OutFile "$env:LOCALAPPDATA\tlscliff.exe"
 # Add %LOCALAPPDATA% to PATH, or:
 & "$env:LOCALAPPDATA\tlscliff.exe" --help
@@ -59,15 +60,23 @@ shasum -a 256 -c SHA256SUMS --ignore-missing
 
 ```bash
 brew tap hmussana/tap
+brew trust hmussana/tap
 brew install tlscliff
 tlscliff --help
 ```
+
+Homebrew requires the trust step before it will install from a third-party tap. The formula is Apple silicon and Linux x86_64.
 
 Formula: [`packaging/homebrew/tlscliff.rb`](../packaging/homebrew/tlscliff.rb). Tap: `hmussana/homebrew-tap`.
 
 ## Scoop (Windows)
 
-Manifest: [`packaging/scoop/tlscliff.json`](../packaging/scoop/tlscliff.json) (hash filled per release).
+```powershell
+scoop bucket add hmussana https://github.com/hmussana/homebrew-tap
+scoop install tlscliff
+```
+
+Manifest source: [`packaging/scoop/tlscliff.json`](../packaging/scoop/tlscliff.json), published as `bucket/tlscliff.json` in the tap.
 
 ## Container (GHCR)
 
@@ -82,7 +91,7 @@ Requires **Python 3.12+**.
 
 ```bash
 # macOS (Homebrew Python) / Linux / Windows
-pipx install tlscliff                 # from PyPI once published
+pipx install tlscliff
 # or from a local clone:
 pipx install .
 # or:

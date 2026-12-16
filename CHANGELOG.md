@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3 — 2026-12-16
+
+- Published builds show the tlscliff terminal banner.
+- Install docs list the binaries that exist, and include Homebrew trust and the Scoop bucket.
+
 ## 0.1.2 — 2026-12-16
 
 - README images use public URLs so the PyPI page can load the banner and the demo.
