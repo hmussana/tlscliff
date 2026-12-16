@@ -1,12 +1,12 @@
 {
-  "version": "0.1.1",
+  "version": "0.1.3",
   "description": "Countdown to hard crypto dates across your cloud estate",
   "homepage": "https://github.com/hmussana/tlscliff",
   "license": "MIT",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.1/tlscliff-windows-amd64.exe",
-      "hash": "38ebacc926f214e9488c45e6709044bdbc2c362efa9cd1856c2610c1309995be",
+      "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.3/tlscliff-windows-amd64.exe",
+      "hash": "f91c8d8271567c9cc0ad86fbe4bcc50f699ed949876ac4c1a582d05a69c92366",
       "bin": [
         [
           "tlscliff-windows-amd64.exe",
@@ -21,7 +21,7 @@
   "autoupdate": {
     "architecture": {
       "64bit": {
-        "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.1/tlscliff-windows-amd64.exe"
+        "url": "https://github.com/hmussana/tlscliff/releases/download/v0.1.3/tlscliff-windows-amd64.exe"
       }
     }
   }
